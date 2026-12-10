@@ -77,21 +77,6 @@
       <pose>0 0 0.1325 0 0 0</pose>
     </include>
 
-    <!-- ====================================================== -->
-    <!-- Exact reverse replay rig                               -->
-    <!-- ====================================================== -->
-
-    <include>
-      <uri>model://exact_replay_rig</uri>
-      <name>exact_replay_rig</name>
-
-      <!--
-        往路中は離れた場所へ置いておく
-      -->
-
-      <pose>-5 -5 0.16 0 0 0</pose>
-    </include>
-
   </world>
 
 </sdf>

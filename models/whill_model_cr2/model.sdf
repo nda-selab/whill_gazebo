@@ -124,7 +124,7 @@
       <visual name="visual">
         <geometry>
           <cylinder>
-            <radius>0.10</radius>
+            <radius>0.1325</radius>
             <length>0.05</length>
           </cylinder>
         </geometry>
@@ -170,7 +170,7 @@
       <visual name="visual">
         <geometry>
           <cylinder>
-            <radius>0.10</radius>
+            <radius>0.1325</radius>
             <length>0.05</length>
           </cylinder>
         </geometry>
@@ -183,7 +183,7 @@
 
     <link name="rear_left_wheel">
       <pose>
-        -0.20 0.25 -0.06 -1.5708 0 0
+        0.0 0.260 0.0 -1.5708 0 0
       </pose>
       <inertial>
         <mass>1.0</mass>
@@ -215,7 +215,7 @@
       <visual name="visual">
         <geometry>
           <cylinder>
-            <radius>0.10</radius>
+            <radius>0.1325</radius>
             <length>0.05</length>
           </cylinder>
         </geometry>
@@ -228,7 +228,7 @@
 
     <link name="rear_right_wheel">
       <pose>
-        -0.20 -0.25 -0.06 -1.5708 0 0
+        0.0 -0.260 0.0 -1.5708 0 0
       </pose>
       <inertial>
         <mass>1.0</mass>
