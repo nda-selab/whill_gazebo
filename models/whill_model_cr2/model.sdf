@@ -106,17 +106,15 @@
       </inertial>
       <collision name="collision">
         <geometry>
-          <cylinder>
+          <sphere>
             <radius>0.1325</radius>
-            <length>0.05</length>
-          </cylinder>
+          </sphere>
         </geometry>
         <surface>
           <friction>
             <ode>
-              <mu>0.05</mu>
-              <mu2>0.8</mu2>
-              <fdir1>0 0 1</fdir1>
+              <mu>0.01</mu>
+              <mu2>0.01</mu2>
             </ode>
           </friction>
         </surface>
@@ -152,20 +150,18 @@
       </inertial>
       <collision name="collision">
         <geometry>
-          <cylinder>
+          <sphere>
             <radius>0.1325</radius>
-            <length>0.05</length>
-          </cylinder>
-          <surface>
+          </sphere>
+        </geometry>
+        <surface>
           <friction>
             <ode>
-              <mu>0.05</mu>
-              <mu2>0.8</mu2>
-              <fdir1>0 0 1</fdir1>
+              <mu>0.01</mu>
+              <mu2>0.01</mu2>
             </ode>
           </friction>
         </surface>
-        </geometry>
       </collision>
       <visual name="visual">
         <geometry>
@@ -260,7 +256,7 @@
       <visual name="visual">
         <geometry>
           <cylinder>
-            <radius>0.10</radius>
+            <radius>0.1325</radius>
             <length>0.05</length>
           </cylinder>
         </geometry>
@@ -321,6 +317,14 @@
       </pose>
       <inertial>
         <mass>0.5</mass>
+        <inertia>
+          <ixx>0.000867</ixx>
+          <iyy>0.000867</iyy>
+          <izz>0.001200</izz>
+          <ixy>0.0</ixy>
+          <ixz>0.0</ixz>
+          <iyz>0.0</iyz>
+          </inertia>
       </inertial>
       <visual name="sensor_visual">
         <geometry>
