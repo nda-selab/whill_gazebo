@@ -148,7 +148,7 @@
 
       <!-- Right URG -->
       <sensor name="urg_right" type="gpu_lidar">
-        <pose>0.40 -0.30 0.30 1.57079632679 0 -1.57079632679</pose>
+        <pose>0.40 -0.30 0.30 0 1.57079632679 -1.57079632679</pose>
         <topic>/sim/urg_right/scan</topic>
         <always_on>true</always_on>
         <update_rate>10</update_rate>
