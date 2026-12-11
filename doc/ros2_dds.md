@@ -53,8 +53,9 @@ nano ~/.config/cyclonedds/tailscale.xml
       <MaxAutoParticipantIndex>99</MaxAutoParticipantIndex>
 
       <Peers>
-        <Peer Address="100.100.10.1"/>
-        <Peer Address="100.100.10.2"/>
+        <Peer Address="100.88.139.21"/>
+        <Peer Address="100.114.192.32"/>
+        <Peer Address="100.90.215.102"/>
       </Peers>
     </Discovery>
 
