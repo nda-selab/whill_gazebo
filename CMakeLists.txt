@@ -5,37 +5,10 @@ find_package(
   ament_cmake REQUIRED
 )
 
-# ============================================================
-# Install Gazebo models
-# ============================================================
-
 install(
-  DIRECTORY models
+  DIRECTORY config launch models worlds
   DESTINATION share/${PROJECT_NAME}
 )
-
-# ============================================================
-# Install Gazebo worlds
-# ============================================================
-
-install(
-  DIRECTORY worlds
-  DESTINATION share/${PROJECT_NAME}
-)
-
-
-# ============================================================
-# Install launch files
-# ============================================================
-
-install(
-  DIRECTORY launch
-  DESTINATION share/${PROJECT_NAME}
-)
-
-# ============================================================
-# Install Python scripts
-# ============================================================
 
 install(
   PROGRAMS scripts/ouster_lidar_emulator.py
