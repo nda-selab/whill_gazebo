@@ -447,15 +447,15 @@
         <pose>
           0 0 0.08 0 0 0
         </pose>
-        <topic>/sim/lidar</topic>
-        <update_rate>10</update_rate>
+        <topic>/sim/lidar/raw</topic>
+        <update_rate>100</update_rate>
         <ray>
           <scan>
             <horizontal>
               <samples>512</samples>
               <resolution>1</resolution>
-              <min_angle>-3.14159265</min_angle>
-              <max_angle>3.14159265</max_angle>
+              <min_angle>-3.14159265359</min_angle>
+              <max_angle>3.12932080729</max_angle>
             </horizontal>
             <vertical>
               <samples>64</samples>
@@ -471,7 +471,7 @@
           </range>
         </ray>
         <always_on>true</always_on>
-        <visualize>true</visualize>
+        <visualize>false</visualize>
       </sensor>
     </link>
 

@@ -1,0 +1,21 @@
+
+ouster_lidar_emulator:
+  ros__parameters:
+    use_sim_time: true
+
+    input_topic: /sim/lidar/raw/points
+    output_topic: /sim/lidar/points
+    frame_id: os_lidar
+
+    horizontal_samples: 512
+    vertical_samples: 64
+
+    raw_rate: 100
+    scan_rate: 10
+    clockwise: true
+
+    min_range: 0.3
+    max_range: 50.0
+    slam_blind_range: 0.5
+
+    timing_tolerance_ms: 2.0

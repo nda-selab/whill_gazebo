@@ -84,8 +84,8 @@ def generate_launch_description():
             'os_imu',
         ),
         (
-            'lidar',
-            '/sim/lidar/points',
+            'lidar_raw',
+            '/sim/lidar/raw/points',
             'sensor_msgs/msg/PointCloud2',
             'ignition.msgs.PointCloudPacked',
             'os_lidar',
@@ -107,6 +107,22 @@ def generate_launch_description():
     ]
 
     # ============================================================
+    # Ouster LiDAR emulator
+    # ============================================================
+
+    ouster_lidar_emulator = Node(
+        package='whill_gazebo',
+        executable='ouster_lidar_emulator.py',
+        name='ouster_lidar_emulator',
+        output='screen',
+        parameters=[
+            os.path.join(
+                gazebo_share, 'config', 'ouster_lidar_params.yaml'
+            ),
+        ],
+    )
+
+    # ============================================================
     # Launch
     # ============================================================
 
@@ -114,4 +130,5 @@ def generate_launch_description():
         gazebo,
         bridge,
         *sensor_bridges,
+        ouster_lidar_emulator,
     ])

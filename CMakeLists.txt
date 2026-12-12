@@ -33,4 +33,13 @@ install(
   DESTINATION share/${PROJECT_NAME}
 )
 
+# ============================================================
+# Install Python scripts
+# ============================================================
+
+install(
+  PROGRAMS scripts/ouster_lidar_emulator.py
+  DESTINATION lib/${PROJECT_NAME}
+)
+
 ament_package()
