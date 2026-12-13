@@ -55,13 +55,10 @@ def generate_launch_description():
         arguments=[
             # Simulation clock
             '/clock@rosgraph_msgs/msg/Clock[ignition.msgs.Clock',
-
             # Velocity command
             '/sim/cmd_vel@geometry_msgs/msg/Twist]ignition.msgs.Twist',
-
             # Wheel odometry
             '/sim/odom@nav_msgs/msg/Odometry[ignition.msgs.Odometry',
-
             # Ground truth
             '/model/whill_model_cr2/pose@tf2_msgs/msg/TFMessage'
             '[ignition.msgs.Pose_V',
