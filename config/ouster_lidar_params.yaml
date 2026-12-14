@@ -12,6 +12,7 @@ ouster_lidar_emulator:
 
     raw_rate: 100
     scan_rate: 10
+    input_queue_depth: 20
     clockwise: true
 
     min_range: 0.3

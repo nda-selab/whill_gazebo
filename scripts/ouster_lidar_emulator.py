@@ -4,7 +4,7 @@ import time
 import numpy as np
 import rclpy
 from rclpy.node import Node
-from rclpy.qos import qos_profile_sensor_data
+from rclpy.qos import qos_profile_sensor_data, QoSProfile, ReliabilityPolicy, HistoryPolicy, DurabilityPolicy
 from sensor_msgs.msg import PointCloud2, PointField
 from std_msgs.msg import Header
 
@@ -44,6 +44,7 @@ class OusterLidarEmulator(Node):
             'vertical_samples': 64,
             'raw_rate': 100,
             'scan_rate': 10,
+            'input_queue_depth': 20,
             'min_range': 0.3,
             'max_range': 50.0,
             'slam_blind_range': 0.5,
@@ -101,13 +102,21 @@ class OusterLidarEmulator(Node):
         self.receive_count = 0
         self.gap_count = 0
         self.max_gap_ns = 0
+        self.publish_count = 0
 
         self.publisher = self.create_publisher(
             PointCloud2, p('output_topic'), qos_profile_sensor_data)
 
+        input_qos = QoSProfile(
+            history=HistoryPolicy.KEEP_LAST,
+            depth=p('input_queue_depth'),
+            reliability=ReliabilityPolicy.BEST_EFFORT,
+            durability=DurabilityPolicy.VOLATILE,
+        )
+
         self.subscription = self.create_subscription(
             PointCloud2, p('input_topic'),
-            self.on_cloud, qos_profile_sensor_data)
+            self.on_cloud, input_qos)
 
         self.get_logger().info(
             f'Ouster emulator: {self.width}x{self.height}, '
@@ -248,6 +257,7 @@ class OusterLidarEmulator(Node):
             self.get_logger().info(
                 f'Raw LiDAR reception: '
                 f'{self.receive_count/elapsed:.2f} Hz, '
+                f'output={self.publish_count/elapsed:.2f} Hz, '
                 f'gaps={self.gap_count}, '
                 f'max_interval={self.max_gap_ns*1e-6:.3f} ms'
             )
@@ -256,6 +266,7 @@ class OusterLidarEmulator(Node):
             self.receive_count = 0
             self.gap_count = 0
             self.max_gap_ns = 0
+            self.publish_count = 0
 
         if self.last_stamp_ns is not None:
             if stamp_ns == self.last_stamp_ns:
@@ -340,6 +351,7 @@ class OusterLidarEmulator(Node):
         cloud.data = array('B', points.tobytes())
 
         self.publisher.publish(cloud)
+        self.publish_count += 1
 
 
 def main(args=None):
