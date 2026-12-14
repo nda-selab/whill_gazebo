@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 from array import array
+import time
 import numpy as np
 import rclpy
 from rclpy.node import Node
@@ -96,6 +97,10 @@ class OusterLidarEmulator(Node):
         self.start_stamp = None
         self.start_ns = None
         self.last_stamp_ns = None
+        self.measure_start = time.monotonic()
+        self.receive_count = 0
+        self.gap_count = 0
+        self.max_gap_ns = 0
 
         self.publisher = self.create_publisher(
             PointCloud2, p('output_topic'), qos_profile_sensor_data)
@@ -229,6 +234,29 @@ class OusterLidarEmulator(Node):
         if stamp_ns <= 0:
             return
 
+        self.receive_count += 1
+
+        if self.last_stamp_ns is not None:
+            delta_ns = stamp_ns - self.last_stamp_ns
+            if delta_ns > self.period_ns + self.tolerance_ns:
+                self.gap_count += 1
+            self.max_gap_ns = max(self.max_gap_ns, delta_ns)
+
+        now = time.monotonic()
+        elapsed = now - self.measure_start
+        if elapsed >= 5.0:
+            self.get_logger().info(
+                f'Raw LiDAR reception: '
+                f'{self.receive_count/elapsed:.2f} Hz, '
+                f'gaps={self.gap_count}, '
+                f'max_interval={self.max_gap_ns*1e-6:.3f} ms'
+            )
+
+            self.measure_start = now
+            self.receive_count = 0
+            self.gap_count = 0
+            self.max_gap_ns = 0
+
         if self.last_stamp_ns is not None:
             if stamp_ns == self.last_stamp_ns:
                 return
@@ -245,7 +273,11 @@ class OusterLidarEmulator(Node):
 
             if abs(stamp_ns - expected_ns) > self.tolerance_ns:
                 self.get_logger().warning(
-                    'Raw LiDAR timing discontinuity; discarding partial scan',
+                    f'Raw LiDAR timing discontinuity: '
+                    f'sector={sector}, '
+                    f'expected={(expected_ns-self.start_ns)*1e-6:.3f} ms, '
+                    f'actual={(stamp_ns-self.start_ns)*1e-6:.3f} ms, '
+                    f'error={(stamp_ns-expected_ns)*1e-6:.3f} ms',
                     throttle_duration_sec=5.0)
                 self.reset_scan()
 
