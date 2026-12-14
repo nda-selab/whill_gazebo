@@ -357,10 +357,13 @@ class OusterLidarEmulator(Node):
                 throttle_duration_sec=5.0)
             return
 
-        points = np.concatenate(self.chunks)
+        total_points = sum(len(chunk) for chunk in self.chunks)
 
-        if len(points) == 0:
+        if total_points == 0:
             return
+
+        points = np.zeros(total_points, dtype=OUSTER_DTYPE)
+        np.concatenate(self.chunks, out=points)
 
         cloud = PointCloud2()
         cloud.header = Header(
