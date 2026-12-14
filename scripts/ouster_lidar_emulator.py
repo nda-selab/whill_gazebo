@@ -45,6 +45,7 @@ class OusterLidarEmulator(Node):
             'raw_rate': 100,
             'scan_rate': 10,
             'input_queue_depth': 20,
+            'input_reliable': True,
             'min_range': 0.3,
             'max_range': 50.0,
             'slam_blind_range': 0.5,
@@ -110,7 +111,10 @@ class OusterLidarEmulator(Node):
         input_qos = QoSProfile(
             history=HistoryPolicy.KEEP_LAST,
             depth=p('input_queue_depth'),
-            reliability=ReliabilityPolicy.BEST_EFFORT,
+            reliability=(
+                ReliabilityPolicy.RELIABLE if p('input_reliable')
+                else ReliabilityPolicy.BEST_EFFORT
+            ),
             durability=DurabilityPolicy.VOLATILE,
         )
 
