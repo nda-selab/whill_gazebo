@@ -39,7 +39,7 @@ public:
 
         if (sensor_entity_ == kNullEntity)
         {
-            const Model model(model_entity_);
+            Model model(model_entity_);
             const auto link = model.LinkByName(ecm, "sensor_link");
 
             if (link == kNullEntity)
