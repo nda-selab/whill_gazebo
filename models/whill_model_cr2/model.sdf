@@ -448,14 +448,14 @@
           0 0 0.08 0 0 0
         </pose>
         <topic>/sim/lidar/raw</topic>
-        <update_rate>100</update_rate>
+        <update_rate>40</update_rate>
         <ray>
           <scan>
             <horizontal>
-              <samples>512</samples>
+              <samples>128</samples>
               <resolution>1</resolution>
-              <min_angle>-3.14159265359</min_angle>
-              <max_angle>3.12932080729</max_angle>
+              <min_angle>-0.779262240246</min_angle>
+              <max_angle>0.779262240246</max_angle>
             </horizontal>
             <vertical>
               <samples>64</samples>
@@ -479,6 +479,10 @@
       <parent>base_link</parent>
       <child>sensor_link</child>
     </joint>
+
+    <plugin
+      filename="libwhill_rotating_lidar.so"
+      name="whill::RotatingLidarSystem"/>
 
     <!-- ====================================================== -->
     <!-- DiffDrive                                              -->

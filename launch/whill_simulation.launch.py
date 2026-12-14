@@ -1,5 +1,5 @@
 import os
-from ament_index_python.packages import get_package_share_directory
+from ament_index_python.packages import get_package_share_directory, get_package_prefix
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, ExecuteProcess
 from launch.conditions import IfCondition
@@ -27,9 +27,10 @@ def generate_launch_description():
     world_file = os.path.join(gazebo_share, 'worlds', 'whill_test_world.sdf')
     model_path = os.path.join(gazebo_share, 'models')
     old_resource_path = os.environ.get('IGN_GAZEBO_RESOURCE_PATH', '')
-    resource_path = os.pathsep.join(
-        path for path in [model_path, old_resource_path] if path
-    )
+    resource_path = os.pathsep.join(path for path in [model_path, old_resource_path] if path)
+    plugin_dir = os.path.join(get_package_prefix('whill_gazebo'), 'lib')
+    old_plugin_path = os.environ.get('IGN_GAZEBO_SYSTEM_PLUGIN_PATH', '')
+    plugin_path = os.pathsep.join(path for path in [plugin_dir, old_plugin_path] if path)
 
     # ============================================================
     # Gazebo
@@ -40,6 +41,7 @@ def generate_launch_description():
         output='screen',
         additional_env={
             'IGN_GAZEBO_RESOURCE_PATH': resource_path,
+            'IGN_GAZEBO_SYSTEM_PLUGIN_PATH': plugin_path,
         },
     )
 
@@ -85,7 +87,7 @@ def generate_launch_description():
             '/sim/lidar/raw/points',
             'sensor_msgs/msg/PointCloud2',
             'ignition.msgs.PointCloudPacked',
-            'os_lidar',
+            'os_lidar_sector',
         ),
     ]
 

@@ -39,10 +39,11 @@ class OusterLidarEmulator(Node):
         defaults = {
             'input_topic': '/sim/lidar/raw/points',
             'output_topic': '/sim/lidar/points',
+            'input_frame_id': 'os_lidar_sector',
             'frame_id': 'os_lidar',
             'horizontal_samples': 512,
             'vertical_samples': 64,
-            'raw_rate': 100,
+            'raw_rate': 40,
             'scan_rate': 10,
             'input_queue_depth': 20,
             'input_reliable': True,
@@ -58,6 +59,7 @@ class OusterLidarEmulator(Node):
 
         p = lambda name: self.get_parameter(name).value
 
+        self.input_frame_id = p('input_frame_id')
         self.frame_id = p('frame_id')
         self.width = p('horizontal_samples')
         self.height = p('vertical_samples')
@@ -80,6 +82,23 @@ class OusterLidarEmulator(Node):
 
         if not 1 <= self.sector_count <= self.width:
             raise ValueError('Invalid sector count')
+
+        if self.width % self.sector_count != 0:
+            raise ValueError('Invalid sector width')
+
+        self.sector_width = self.width // self.sector_count
+        self.angle_step = 2.0 * np.pi / self.width
+
+        # Match the current Gazebo rotating LiDAR plugin.
+        if not (
+            self.width == 512
+            and self.height == 64
+            and self.raw_rate == 40
+            and self.scan_rate == 10
+            and self.sector_count == 4
+            and self.clockwise
+        ):
+            raise ValueError('Configuration mismatch with Gazebo plugin')
 
         if self.height <= 0 or self.width % 2 != 0:
             raise ValueError('Invalid point cloud dimensions')
@@ -137,7 +156,7 @@ class OusterLidarEmulator(Node):
         return stamp.sec * 1_000_000_000 + stamp.nanosec
 
     def cloud_view(self, msg):
-        if msg.width != self.width or msg.height != self.height:
+        if msg.width != self.sector_width or msg.height != self.height:
             raise ValueError(
                 f'Unexpected cloud shape: {msg.width}x{msg.height}')
 
@@ -185,57 +204,43 @@ class OusterLidarEmulator(Node):
         )
 
     def extract_sector(self, cloud, sector, relative_ns):
-        # Each horizontal column is used exactly once per revolution.
-        lo = sector * self.width // self.sector_count
-        hi = (sector + 1) * self.width // self.sector_count
-
-        direction = -1 if self.clockwise else 1
-
-        # The raw horizontal scan starts at -pi.
-        # Column width/2 corresponds to azimuth zero.
-        columns = (
-            self.width // 2 + direction * np.arange(lo, hi)
-        ) % self.width
-
-        points = cloud[:, columns].reshape(-1)
-
+        points = cloud[:, ::-1].reshape(-1)
         x, y, z = points['x'], points['y'], points['z']
-
         finite = np.isfinite(x) & np.isfinite(y) & np.isfinite(z)
         points = points[finite]
-
         x, y, z = points['x'], points['y'], points['z']
         distance = np.sqrt(x * x + y * y + z * z)
-
         valid = (
             (distance >= self.min_range - 1e-5)
             & (distance <= self.max_range + 1e-5)
             & (points['ring'] < self.height)
         )
-
         points = points[valid]
         distance = distance[valid]
+        yaw = -(
+            sector * self.sector_width
+            + (self.sector_width - 1) * 0.5
+        ) * self.angle_step
+        cos_yaw = np.cos(yaw)
+        sin_yaw = np.sin(yaw)
 
         output = np.zeros(len(points), dtype=OUSTER_DTYPE)
-
-        for name in ('x', 'y', 'z', 'ring'):
-            output[name] = points[name]
-
+        output['x'] = cos_yaw * points['x'] - sin_yaw * points['y']
+        output['y'] = sin_yaw * points['x'] + cos_yaw * points['y']
+        output['z'] = points['z']
+        output['ring'] = points['ring']
         output['intensity'] = np.where(
             np.isfinite(points['intensity']),
             points['intensity'], 0.0)
-
         output['t'] = relative_ns
         output['range'] = np.rint(distance * 1000.0).astype(np.uint32)
-
-        # Optical properties are not physically simulated.
         output['reflectivity'] = 0
         output['ambient'] = 0
 
         return output
 
     def on_cloud(self, msg):
-        if msg.header.frame_id != self.frame_id:
+        if msg.header.frame_id != self.input_frame_id:
             self.get_logger().warning(
                 f'Unexpected frame: {msg.header.frame_id}',
                 throttle_duration_sec=5.0)
@@ -282,30 +287,48 @@ class OusterLidarEmulator(Node):
 
         self.last_stamp_ns = stamp_ns
 
-        if self.start_ns is not None:
-            sector = len(self.chunks)
-            expected_ns = self.start_ns + sector * self.period_ns
+        # Determine the actual sector from the simulation timestamp.
+        slot = (stamp_ns + self.period_ns // 2) // self.period_ns
+        sector = slot % self.sector_count
 
-            if abs(stamp_ns - expected_ns) > self.tolerance_ns:
+        if self.start_ns is not None:
+            expected_ns = (
+                self.start_ns + len(self.chunks) * self.period_ns
+            )
+
+            start_slot = (
+                self.start_ns + self.period_ns // 2
+            ) // self.period_ns
+
+            expected_slot = start_slot + len(self.chunks)
+
+            if (
+                slot != expected_slot
+                or sector != len(self.chunks)
+                or abs(stamp_ns - expected_ns) > self.tolerance_ns
+            ):
                 self.get_logger().warning(
-                    f'Raw LiDAR timing discontinuity: '
-                    f'sector={sector}, '
-                    f'expected={(expected_ns-self.start_ns)*1e-6:.3f} ms, '
-                    f'actual={(stamp_ns-self.start_ns)*1e-6:.3f} ms, '
+                    f'Sector discontinuity: sector={sector}, '
+                    f'expected_sector={len(self.chunks)}, '
                     f'error={(stamp_ns-expected_ns)*1e-6:.3f} ms',
                     throttle_duration_sec=5.0)
+
                 self.reset_scan()
 
+        # A new revolution must begin with sector zero.
         if self.start_ns is None:
+            if sector != 0:
+                return
+
             self.start_ns = stamp_ns
             self.start_stamp = msg.header.stamp
 
         relative_ns = stamp_ns - self.start_ns
-        sector = len(self.chunks)
 
         try:
             cloud = self.cloud_view(msg)
-            points = self.extract_sector(cloud, sector, relative_ns)
+            points = self.extract_sector(
+                cloud, sector, relative_ns)
 
         except (ValueError, TypeError, BufferError) as error:
             self.get_logger().error(

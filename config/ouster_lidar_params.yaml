@@ -5,12 +5,13 @@ ouster_lidar_emulator:
 
     input_topic: /sim/lidar/raw/points
     output_topic: /sim/lidar/points
+    input_frame_id: os_lidar_sector
     frame_id: os_lidar
 
     horizontal_samples: 512
     vertical_samples: 64
 
-    raw_rate: 100
+    raw_rate: 40
     scan_rate: 10
     input_queue_depth: 20
     input_reliable: true
