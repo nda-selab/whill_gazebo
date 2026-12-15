@@ -96,10 +96,10 @@
         <ray>
           <scan>
             <horizontal>
-              <samples>456</samples>
+              <samples>399</samples>
               <resolution>1</resolution>
-              <min_angle>-1.396263</min_angle>
-              <max_angle>1.396263</max_angle>
+              <min_angle>-1.221730</min_angle>
+              <max_angle>1.221730</max_angle>
             </horizontal>
             <vertical>
               <samples>1</samples>
